@@ -3,6 +3,8 @@ This project is a Social Media based around connecting small in-person groups. I
 
 To run the docker build:
 
+Install a Mongodb Image in docker running on 27017:27017
+
 Terminal into project folder using GitBash or another Unix terminal
 
 ```source up.sh``` 
