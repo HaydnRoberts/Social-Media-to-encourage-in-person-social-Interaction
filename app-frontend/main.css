@@ -24,17 +24,20 @@ body {
     background-color: var(--soft-white);
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 24px 16px;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 0;
 }
 
 .page-wrapper {
+    margin: auto;
     width: 100%;
     max-width: 400px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 16px;
+    padding: 24px 16px;
 }
 
 .login-card {
@@ -243,4 +246,64 @@ body.theme-brick{
     background-color: rgba(252, 180, 73, 0.22);
     border-left: 4px solid var(--honey-bronze);
     border-radius: 8px;
+}
+
+.navbar {
+    width: 100%;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid rgba(63, 51, 77, 0.08);
+    box-shadow: 0 4px 10px -2px rgba(63, 51, 77, 0.04);
+}
+
+.nav-accent {
+    height: 6px;
+    background-color: var(--page-accent, var(--strong-cyan));
+}
+
+.nav-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.nav-link {
+    padding: 8px 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--grape-muted);
+    text-decoration: none;
+    border-radius: 10px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--vintage-grape);
+    background-color: var(--nav-glow, rgba(246, 206, 252, 0.45));
+}
+
+.theme-cyan {
+    --page-accent: var(--strong-cyan);
+    --page-glow: var(--thistle);
+    --nav-glow: rgba(6, 188, 193, 0.22);
+}
+
+.theme-thistle {
+    --page-accent: var(--thistle);
+    --page-glow: rgba(246, 206, 252, 0.45);
+    --nav-glow: rgba(246, 206, 252, 0.45);
+}
+
+.theme-honey {
+    --page-accent: var(--honey-bronze);
+    --page-glow: rgba(252, 180, 73, 0.28);
+    --nav-glow: rgba(252, 180, 73, 0.28);
+}
+
+.theme-brick {
+    --page-accent: var(--blushed-brick);
+    --page-glow: rgba(193, 73, 83, 0.22);
+    --nav-glow: rgba(193, 73, 83, 0.22);
 }
