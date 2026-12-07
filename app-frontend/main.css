@@ -561,3 +561,7 @@ body[data-auth="auth"] [data-show="guest"] {
         height: 110px;
     }
 }
+
+.alert-message {
+    color: var(--blushed-brick);
+}

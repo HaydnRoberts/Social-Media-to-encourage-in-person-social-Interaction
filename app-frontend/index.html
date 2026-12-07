@@ -8,7 +8,27 @@
         <link rel="stylesheet" href="main.css" media="all">
         <script src="main.js" defer></script>
     </head>
-    <body>
+    <body class="theme-brick" data-auth="guest">
+        <nav class="navbar" aria-label="Primary">
+            <div class="nav-inner">
+                <div class="nav-group">
+                    <a href="landing.html" class="nav-link">Landing Page</a>
+                    <a href="index.html" class="nav-link active" aria-current="page">Index</a>
+                </div>
+    
+                <div class="nav-group nav-auth">
+                    <!-- for when logged out -->
+                    <a href="login.html" class="nav-link" data-show="guest">Log In</a>
+                    <a href="signup.html" class="nav-link" data-show="guest">Sign Up</a>
+    
+                    <!-- for when backend auth is added -->
+                    <a href="account.html" class="nav-link" data-show="auth">Account</a>
+                    <a href="groups.html" class="nav-link" data-show="auth">Groups</a>
+                </div>
+            </div>
+            <div class="nav-accent" aria-hidden="true"></div>
+        </nav>
+
         <h1>Users</h1>
         <p>All registered users:</p>
 

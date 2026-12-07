@@ -18,7 +18,7 @@ window.onload = function() {
                     let listItem = document.createElement("li");
 
                     listItem.textContent =
-                        users[i].forename + " " + users[i].surname;
+                        users[i].username + " " + users[i].password;
 
                     list.appendChild(listItem);
                 }

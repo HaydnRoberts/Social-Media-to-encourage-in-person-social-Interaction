@@ -1,56 +1,120 @@
-
 let http = require("http");
-let port = 9000;
-
 let mongoose = require("mongoose");
-mongoose.pluralize(null);
-let url = "mongodb://root:example@database:27017/people?authSource=admin";
+let bcrypt = require("bcryptjs");
 
-let personSchema = new mongoose.Schema({
-    surname: String,
-    forename: String
+let port = 9000;
+mongoose.pluralize(null);
+let url = "mongodb://root:example@database:27017/users?authSource=admin";
+
+let userSchema = new mongoose.Schema({
+    username: String,
+    password: String
 });
 
-let Person = mongoose.model("person", personSchema, "person");
+let User = mongoose.model("user", userSchema, "users");
+
+// read and parse JSON request bodies
+function getRequestBody(request) {
+    return new Promise(function(resolve, reject) {
+        let body = "";
+        request.on("data", function(chunk) {
+            body += chunk.toString();
+        });
+        request.on("end", function() {
+            try {
+                resolve(body ? JSON.parse(body) : {});
+            } catch (err) {
+                reject(err);
+            }
+        });
+        request.on("error", reject);
+    });
+}
 
 let server = http.createServer(async function(request, response) {
-
-    // handles CORS requests from the frontend and the preflight requests
+    // CORS headers and preflight OPTIONS requests
     response.setHeader("Access-Control-Allow-Origin", "*");
+    response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    response.setHeader("Access-Control-Allow-Headers", "Content-Type");
     response.setHeader("Content-Type", "application/json");
+
     if (request.method === "OPTIONS") {
         response.writeHead(204);
         response.end();
         return;
     }
 
-    if (request.method !== "GET") {
-        response.writeHead(405);
-        response.end(JSON.stringify({
-            error: "Method not allowed"
-        }));
+    // GET: retrieve all users (used by index.html / main.js)
+    if (request.method === "GET" && request.url === "/") {
+        try {
+            const result = await User.find().lean();
+            response.writeHead(200);
+            response.end(JSON.stringify(result));
+        } catch (error) {
+            console.error("Database error:", error);
+            response.writeHead(500);
+            response.end(JSON.stringify({ error: "Unable to retrieve users" }));
+        }
         return;
     }
 
-    try {
+    // POST: create a new user account
+    if (request.method === "POST" && request.url === "/signup") {
+        let data;
+        try {
+            data = await getRequestBody(request);
+        } catch (error) {
+            response.writeHead(400);
+            response.end(JSON.stringify({ error: "Invalid JSON payload" }));
+            return;
+        }
 
-        // retrieves all people from MongoDB
-        const result = await Person.find().lean();
-        response.writeHead(200);
-        response.end(JSON.stringify(result));
-    } catch (error) {
-        console.error("Database error:", error);
-        response.writeHead(500);
-        response.end(JSON.stringify({
-            error: "Unable to retrieve users"
-        }));
+        const username = (data.username || "").trim();
+        const password = data.password || "";
+        const confirmPassword = data.confirmPassword || "";
+
+        if (!username || !password || !confirmPassword) {
+            response.writeHead(400);
+            response.end(JSON.stringify({ error: "All fields are required" }));
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            response.writeHead(400);
+            response.end(JSON.stringify({ error: "Passwords do not match" }));
+            return;
+        }
+
+        try {
+            const existingUser = await User.findOne({ username: username }).lean();
+            if (existingUser) {
+                response.writeHead(409);
+                response.end(JSON.stringify({ error: "Username is already taken" }));
+                return;
+            }
+
+            const hashedPassword = await bcrypt.hash(password, 12);
+            await User.create({
+                username: username,
+                password: hashedPassword
+            });
+
+            response.writeHead(201);
+            response.end(JSON.stringify({ message: "Account created successfully" }));
+        } catch (error) {
+            console.error("Signup error:", error);
+            response.writeHead(500);
+            response.end(JSON.stringify({ error: "Unable to create account" }));
+        }
+        return;
     }
+
+    response.writeHead(404);
+    response.end(JSON.stringify({ error: "Route not found" }));
 });
 
-// connection to MongoDB before starting the server
 mongoose.connect(url)
     .then(function() {
-
         console.log("Connected to MongoDB");
         server.listen(port, function() {
             console.log("Server listening on port " + port);
