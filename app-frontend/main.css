@@ -565,3 +565,11 @@ body[data-auth="auth"] [data-show="guest"] {
 .alert-message {
     color: var(--blushed-brick);
 }
+
+body[data-auth="guest"] [data-show="auth"] {
+    display: none;
+}
+
+body[data-auth="auth"] [data-show="guest"] {
+    display: none;
+}
